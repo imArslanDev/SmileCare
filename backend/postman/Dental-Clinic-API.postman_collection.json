@@ -1,0 +1,225 @@
+{
+  "info": {
+    "name": "Dental Clinic Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "doctorId",
+      "value": "1"
+    },
+    {
+      "key": "appointmentId",
+      "value": "1"
+    },
+    {
+      "key": "specialtyId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Specialties",
+      "item": [
+        {
+          "name": "List specialties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/specialties"
+          }
+        },
+        {
+          "name": "Create specialty",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/specialties",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Orthodontics\",\n  \"description\": \"Alignment of teeth and jaws\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update specialty",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/specialties/{{specialtyId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete specialty",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/specialties/{{specialtyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/doctors"
+          }
+        },
+        {
+          "name": "Filter doctors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/doctors?specialty_id={{specialtyId}}"
+          }
+        },
+        {
+          "name": "Get doctor",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}"
+          }
+        },
+        {
+          "name": "Create doctor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/doctors",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Ayesha Khan\",\n  \"specialty_id\": 1,\n  \"email\": \"ayesha@example.com\",\n  \"phone\": \"+92 300 1234567\",\n  \"available_days\": [\n    \"Monday\",\n    \"Tuesday\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Update doctor",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+92 300 7654321\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete doctor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "List appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/appointments"
+          }
+        },
+        {
+          "name": "Filter appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/appointments?doctor_id={{doctorId}}&status=confirmed"
+          }
+        },
+        {
+          "name": "Get appointment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "Create appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/appointments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_name\": \"Mariam Iqbal\",\n  \"doctor_id\": 1,\n  \"appointment_date\": \"2026-12-30T09:30:00+05:00\",\n  \"status\": \"confirmed\",\n  \"notes\": \"Initial consultation\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update appointment",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"checked_in\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete appointment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
