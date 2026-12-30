@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "migrate": "node src/migrate.js",
-    "seed": "node seed.js"
-  },
+ "scripts": {
+  "start": "node src/server.js",
+  "dev": "node --watch src/server.js",
+  "migrate": "node src/migrate.js",
+  "seed": "node seed.js",
+  "lint": "eslint .",
+  "test": "node --test test/unit/shared.test.js",
+  "test:integration": "node --test test/integration/api.test.js"
+},
   "engines": {
     "node": ">=20"
   },
@@ -17,7 +20,12 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.0.0",
-    "pg": "^8.13.1",
-    "mongoose": "^8.9.5"
+    "mongoose": "^8.9.5",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }

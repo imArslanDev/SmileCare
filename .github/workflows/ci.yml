@@ -1,0 +1,160 @@
+
+name: SmileCare CI
+
+on:
+  push:
+    branches:
+      - "**"
+
+  pull_request:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+
+  # Job 1: Lint and unit tests
+  quality:
+    name: Lint and Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Backend lint
+        working-directory: backend
+        run: npm run lint
+
+      - name: Backend unit tests
+        working-directory: backend
+        run: npm test
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Frontend production build
+        working-directory: frontend
+        run: npm run build
+
+
+  # Job 2: Integration tests
+  integration:
+    name: PostgreSQL and MongoDB Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.ref == 'refs/heads/develop'
+
+    services:
+
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dental_clinic
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dental_clinic"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+      mongodb:
+        image: mongo:9
+        ports:
+          - 27017:27017
+
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run PostgreSQL migrations
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dental_clinic
+          DATABASE_SSL: "false"
+        run: npm run migrate
+
+      - name: Run API integration tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          PORT: 5000
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dental_clinic
+          DATABASE_SSL: "false"
+          MONGODB_URI: mongodb://localhost:27017
+          MONGODB_TEST_DATABASE: dental_clinic_test
+        run: npm run test:integration
+
+
+  # Job 3: Verify Docker image builds
+  docker-build:
+    name: Docker Image Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    needs:
+      - quality
+      - integration
+
+    if: >-
+      always() &&
+      needs.quality.result == 'success' &&
+      (needs.integration.result == 'success' ||
+       needs.integration.result == 'skipped')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Build backend Docker image
+        run: docker build -t smilecare-backend:ci ./backend
+
+      - name: Build frontend Docker image
+        run: docker build --build-arg VITE_API_URL=/api -t smilecare-frontend:ci ./frontend
